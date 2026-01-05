@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>리디 선독점 안내 메일 생성기</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f1f5f9; min-height: 100vh; padding: 20px; }
+    .generator { max-width: 900px; margin: 0 auto; }
+    .header { background: linear-gradient(135deg, #334155 0%, #475569 100%); color: #fff; padding: 24px; border-radius: 12px 12px 0 0; }
+    .header h1 { font-size: 22px; margin-bottom: 6px; }
+    .header p { opacity: 0.85; font-size: 14px; }
+    .form-container { background: #fff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-section h2 { font-size: 15px; color: #334155; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 5px; }
+    .form-row { display: flex; gap: 8px; align-items: center; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    .form-row span { color: #94a3b8; flex-shrink: 0; }
+    .link-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .link-section h2 { font-size: 15px; color: #334155; margin-bottom: 16px; }
+    .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .link-grid { grid-template-columns: 1fr; } }
+    .buttons { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .btn-preview { background: #475569; color: #fff; }
+    .btn-preview:hover { background: #334155; }
+    .btn-copy { background: #3b82f6; color: #fff; }
+    .btn-copy:hover { background: #2563eb; }
+    .btn-copy.copied { background: #22c55e; }
+    .btn-download { background: #6366f1; color: #fff; }
+    .btn-download:hover { background: #4f46e5; }
+    .preview-container { margin-top: 24px; display: none; }
+    .preview-container.show { display: block; }
+    .preview-container h3 { font-size: 15px; color: #334155; margin-bottom: 12px; }
+    .preview-frame { border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; padding: 12px; }
+    .preview-frame iframe { width: 100%; height: 600px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; }
+    .guide { margin-top: 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 16px; }
+    .guide h3 { color: #1e40af; font-size: 14px; margin-bottom: 10px; }
+    .guide ol { color: #1e40af; font-size: 13px; padding-left: 20px; }
+    .guide li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="generator">
+    <div class="header">
+      <h1>📧 리디 선독점 안내 메일 생성기</h1>
+      <p>날짜만 바꾸면 자동으로 HTML이 생성됩니다</p>
+    </div>
+    
+    <div class="form-container">
+      <div class="form-grid">
+        <!-- 기본 정보 -->
+        <div class="form-section">
+          <h2>📅 기본 정보</h2>
+          <div class="form-group">
+            <label>대상 연도 / 월</label>
+            <div class="form-row">
+              <input type="text" id="targetYear" value="2026" style="width: 100px;">
+              <span>년</span>
+              <select id="targetMonth">
+                <option value="1">1월</option>
+                <option value="2" selected>2월</option>
+                <option value="3">3월</option>
+                <option value="4">4월</option>
+                <option value="5">5월</option>
+                <option value="6">6월</option>
+                <option value="7">7월</option>
+                <option value="8">8월</option>
+                <option value="9">9월</option>
+                <option value="10">10월</option>
+                <option value="11">11월</option>
+                <option value="12">12월</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>접수 마감일</label>
+            <div class="form-row">
+              <input type="date" id="deadline" value="2026-01-08">
+              <select id="deadlineDay">
+                <option>월요일</option>
+                <option>화요일</option>
+                <option>수요일</option>
+                <option selected>목요일</option>
+                <option>금요일</option>
+                <option>토요일</option>
+                <option>일요일</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 일정 정보 -->
+        <div class="form-section">
+          <h2>📆 일정 정보</h2>
+          <div class="form-group">
+            <label>사전 접수기간</label>
+            <div class="form-row">
+              <input type="date" id="receptionStart" value="2025-12-31">
+              <span>~</span>
+              <input type="date" id="receptionEnd" value="2026-01-08">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>검토 및 협의 기간</label>
+            <div class="form-row">
+              <input type="date" id="reviewStart" value="2026-01-09">
+              <span>~</span>
+              <input type="date" id="reviewEnd" value="2026-01-21">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>캘린더 오픈일</label>
+            <input type="date" id="calendarOpen" value="2026-01-30">
+          </div>
+        </div>
+      </div>
+
+      <!-- 폼 링크 -->
+      <div class="link-section">
+        <h2>🔗 접수 폼 링크</h2>
+        <div class="link-grid">
+          <div class="form-group">
+            <label>선독점 사전접수 링크</label>
+            <input type="url" id="formLink1" value="https://forms.gle/5VLWTDhojbNevj4Y6">
+          </div>
+          <div class="form-group">
+            <label>2차 선독점 사전접수 링크</label>
+            <input type="url" id="formLink2" value="https://forms.gle/7EU3TpLKRS9iCiCN9">
+          </div>
+        </div>
+      </div>
+
+      <!-- 버튼들 -->
+      <div class="buttons">
+        <button class="btn btn-preview" onclick="togglePreview()">👁️ 미리보기</button>
+        <button class="btn btn-copy" id="copyBtn" onclick="copyHTML()">📋 HTML 복사</button>
+        <button class="btn btn-download" onclick="downloadHTML()">💾 HTML 다운로드</button>
+      </div>
+
+      <!-- 미리보기 -->
+      <div class="preview-container" id="previewContainer">
+        <h3>📧 메일 미리보기</h3>
+        <div class="preview-frame">
+          <iframe id="previewFrame"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- 가이드 -->
+    <div class="guide">
+      <h3>💡 사용 방법</h3>
+      <ol>
+        <li>위 폼에서 해당 월의 날짜와 기간을 수정하세요</li>
+        <li>미리보기로 확인 후, "HTML 복사" 버튼을 클릭하세요</li>
+        <li>메일 작성 시 HTML 형식으로 붙여넣기 하세요</li>
+        <li>또는 "HTML 다운로드"로 파일을 저장해두세요</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const [year, month, day] = dateStr.split('-');
+      return `${year}. ${month}. ${day}`;
+    }
+
+    function getFormData() {
+      return {
+        targetYear: document.getElementById('targetYear').value,
+        targetMonth: document.getElementById('targetMonth').value,
+        deadline: document.getElementById('deadline').value,
+        deadlineDay: document.getElementById('deadlineDay').value,
+        receptionStart: document.getElementById('receptionStart').value,
+        receptionEnd: document.getElementById('receptionEnd').value,
+        reviewStart: document.getElementById('reviewStart').value,
+        reviewEnd: document.getElementById('reviewEnd').value,
+        calendarOpen: document.getElementById('calendarOpen').value,
+        formLink1: document.getElementById('formLink1').value,
+        formLink2: document.getElementById('formLink2').value,
+      };
+    }
+
+    function generateHTML() {
+      const d = getFormData();
+      return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>리디 선독점 사전 접수 안내 - ${d.targetYear}년 ${d.targetMonth}월</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; line-height: 1.7; color: #333; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+    .header { background: linear-gradient(135deg, #1E3A5F 0%, #2D5A87 100%); color: #fff; padding: 30px; text-align: center; }
+    .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+    .header p { opacity: 0.9; font-size: 14px; }
+    .content { padding: 30px; }
+    .greeting { background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #2D5A87; }
+    .section { margin-bottom: 30px; }
+    .section-title { background: #1E3A5F; color: #fff; padding: 12px 18px; border-radius: 8px 8px 0 0; font-size: 15px; font-weight: 600; }
+    .section-content { border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px; padding: 20px; background: #fff; }
+    .highlight-box { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border: 2px solid #F59E0B; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 15px; }
+    .highlight-box .deadline { font-size: 18px; font-weight: 700; color: #B45309; margin-bottom: 12px; }
+    .btn { display: inline-block; padding: 12px 24px; margin: 6px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .btn-primary { background: #1E3A5F; color: #fff; }
+    .btn-secondary { background: #6366F1; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+    th, td { padding: 12px 15px; text-align: left; border: 1px solid #e5e7eb; }
+    th { background: #f1f5f9; font-weight: 600; color: #1E3A5F; }
+    tr:nth-child(even) { background: #fafafa; }
+    .info-list { background: #f8fafc; border-radius: 8px; padding: 15px 20px; margin: 15px 0; }
+    .info-list li { margin: 8px 0; padding-left: 20px; position: relative; }
+    .info-list li::before { content: "•"; position: absolute; left: 0; color: #1E3A5F; font-weight: bold; }
+    .warning-box { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 15px; margin: 15px 0; }
+    .warning-box h4 { color: #DC2626; margin-bottom: 10px; font-size: 14px; }
+    .change-notice { background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%); border: 2px solid #3B82F6; border-radius: 8px; padding: 20px; margin: 20px 0; }
+    .change-notice h3 { color: #1E40AF; margin-bottom: 12px; font-size: 15px; }
+    .guide-card { display: flex; align-items: center; background: #f8fafc; border-radius: 8px; padding: 15px; margin: 10px 0; border: 1px solid #e5e7eb; text-decoration: none; }
+    .guide-card .icon { width: 40px; height: 40px; background: #1E3A5F; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 15px; flex-shrink: 0; }
+    .guide-card .info { flex: 1; }
+    .guide-card .title { font-weight: 600; color: #1E3A5F; margin-bottom: 4px; }
+    .guide-card .desc { font-size: 13px; color: #64748b; }
+    .footer { background: #f8fafc; padding: 25px 30px; border-top: 1px solid #e5e7eb; font-size: 13px; color: #64748b; }
+    .footer-logo { font-weight: 700; color: #1E3A5F; font-size: 16px; margin-bottom: 10px; }
+    a { color: #2563EB; }
+    .small-text { font-size: 12px; color: #94a3b8; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📚 리디 선독점 사전 접수 안내</h1>
+      <p>${d.targetYear}년 ${d.targetMonth}월 출간작 캘린더 접수</p>
+    </div>
+    <div class="content">
+      <div class="greeting">
+        안녕하세요, <strong>리디 로맨스 운영센터</strong>입니다.<br><br>
+        리디는 매월 출간 예정인 로맨스 e북을 사전 접수 받아 <strong>신작 캘린더 노출</strong> 및 <strong>프로모션 검토</strong>를 진행하고 있습니다.
+      </div>
+      <div class="section">
+        <div class="section-title">📅 ${d.targetMonth}월 출간작 캘린더 접수</div>
+        <div class="section-content">
+          <div class="highlight-box">
+            <div class="deadline">⏰ 접수 마감: ${formatDate(d.deadline)}(${d.deadlineDay}) 23:59</div>
+            <a href="${d.formLink1}" class="btn btn-primary">${d.targetMonth}월 선독점 사전접수</a>
+            <a href="${d.formLink2}" class="btn btn-secondary">${d.targetMonth}월 2차 선독점 사전접수</a>
+          </div>
+          <p style="font-size: 13px; color: #64748b; text-align: center;">※ 선독점 기준에 부합하지 않을 경우, 캘린더 노출이 거절될 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 캘린더 접수 시 참고사항</div>
+        <div class="section-content">
+          <table>
+            <tr><th style="width: 40%;">구분</th><th>기간</th></tr>
+            <tr><td>캘린더 사전 접수기간</td><td>${formatDate(d.receptionStart)} ~ ${formatDate(d.receptionEnd)}</td></tr>
+            <tr><td>프로모션 검토 및 협의 기간</td><td>${formatDate(d.reviewStart)} ~ ${formatDate(d.reviewEnd)}</td></tr>
+            <tr><td>캘린더 오픈일</td><td><strong>${formatDate(d.calendarOpen)}</strong></td></tr>
+          </table>
+          <div class="info-list">
+            <strong>💡 디리토 무료 연재 작품 안내</strong>
+            <ul style="list-style: none; margin-top: 10px;">
+              <li>디리토에서 무료연재 이력이 있는 e북 출간 예정작은 리디 프로모션에 <strong>우선 검토</strong>됩니다.</li>
+              <li>접수 시 관련 문항에 표기 부탁드립니다.</li>
+            </ul>
+          </div>
+          <div class="info-list">
+            <strong>⚠️ 접수 시 유의 사항</strong>
+            <ul style="list-style: none; margin-top: 10px;">
+              <li>1. 비영업일(주말, 법정 공휴일 등)의 경우 사전 협의 도서 외 출간 불가합니다.</li>
+              <li>2. 협의되지 않은 도서가 비영업일에 접수될 경우, 영업일 기준 1일 후 출간일자로 수정됩니다.</li>
+              <li>3. 접수 내역에 대한 개별 회신은 하지 않으며, 접수 완료 시 접수 내역이 자동으로 회신됩니다.</li>
+              <li>4. 도서 등록일과 표지 PSD 파일, 서지 정보 전달 일정 미준수 시 무통보 프로모션 진행 취소될 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="warning-box">
+            <h4>🚫 프로모션 불가 소재</h4>
+            <ul style="list-style: none; font-size: 13px;">
+              <li>1. 과도한 선정성 및 폭력성</li>
+              <li>2. 근친 및 미성년자 성적대상화 및 성애표현</li>
+              <li>3. 강제적 관계, 범죄미화 등 윤리적 문제</li>
+              <li>4. 역사/사회 통념에 반하는 소재</li>
+              <li>5. 표지 인물의 과도한 노출 및 선정성</li>
+              <li>6. RPS 및 리네이밍</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="change-notice">
+        <h3>🆕 2026년 1월 1일 변경사항 안내</h3>
+        <ul style="list-style: none;">
+          <li style="margin-bottom: 8px;">• 본편이 리디 선독점/2차 선독점이 <strong>아닌</strong> 작품의 외전은 <strong>2,000원 이상</strong>부터 선독점 및 프로모션 검토 가능합니다.</li>
+          <li>• 본편이 리디 선독점 작품일 경우, 기존과 같이 외전 가격 상관없이 선독점 가능합니다.</li>
+        </ul>
+      </div>
+      <div class="change-notice" style="background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%); border-color: #A855F7;">
+        <h3 style="color: #7C3AED;">📢 로맨스 기출간작 프로모션 선독점 조건 안내 (2025. 6월부터 적용)</h3>
+        <p style="font-size: 14px;">로맨스 기출간작 프로모션은 <strong>리디 선독점(2차선독점 포함) 서비스 이력이 있는 작품</strong>을 대상으로 합니다.</p>
+        <p style="font-size: 13px; color: #64748b; margin-top: 8px;">※ 독점 종료 여부는 무관하며, 첫 서비스 당시 선독점 또는 2차선독점으로 서비스된 모든 작품 참여 가능</p>
+      </div>
+      <div class="section">
+        <div class="section-title">📖 출판사 관계자분들을 위한 리디 Guide</div>
+        <div class="section-content">
+          <a href="https://docs.google.com/document/d/1_7BG-ZVlApdeYfIWK2k4CGyAag-6oq-GBMPbbyLvFyU/edit?tab=t.0" class="guide-card">
+            <div class="icon">📄</div>
+            <div class="info">
+              <div class="title">선독점 및 2차 선독점 가이드</div>
+              <div class="desc">선독점: 리다무 외 유료 연재 이력 없는 e북 첫 출간작 / 2차 선독점: 리디 외 1곳 유료 연재 이력이 있는 e북 첫 출간작</div>
+            </div>
+          </a>
+          <a href="https://drive.google.com/file/d/1KqbX0yWFhULYFuYgnMlNMQR47DAUTZU9/view?usp=drive_link" class="guide-card">
+            <div class="icon">📊</div>
+            <div class="info">
+              <div class="title">로맨스 e북 프로모션 가이드</div>
+              <div class="desc">e북 디스플레이 및 정기 프로모션 안내</div>
+            </div>
+          </a>
+          <a href="https://docs.google.com/spreadsheets/d/1FRPOhao6K4N-aKH5EJ8ZolDVgHZRDJHa/edit?gid=1726196069#gid=1726196069" class="guide-card">
+            <div class="icon">📝</div>
+            <div class="info">
+              <div class="title">프로모션 및 작품 검토 접수 양식</div>
+              <div class="desc">프로모션 접수 안내 및 접수 양식 제공</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🏆 2026년 독점 공개! ONE PICK 접수 안내</div>
+        <div class="section-content">
+          <a href="https://drive.google.com/file/d/13KA5tdkh5QARuZ622hjZiDNqCDnElfRS/view" class="guide-card">
+            <div class="icon">📘</div>
+            <div class="info">
+              <div class="title">원픽 프로모션 가이드</div>
+              <div class="desc">리디 로맨스 e북 메인 프로모션 안내 *심사 기준이 있으므로 가이드 확인 필수</div>
+            </div>
+          </a>
+          <a href="https://forms.gle/KZxRxsEZTnNYtGJY9" class="guide-card">
+            <div class="icon">✏️</div>
+            <div class="info">
+              <div class="title">원픽 접수 링크</div>
+              <div class="desc">원픽 접수 안내 및 신간/외전 접수 양식 제공</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">⏱️ 독점 기간 안내</div>
+        <div class="section-content">
+          <table>
+            <tr><th>보장 영역</th><th>구분</th><th>독점 기간</th></tr>
+            <tr><td rowspan="2">기본 보장</td><td>본편</td><td>1개월</td></tr>
+            <tr><td>외전</td><td>1개월</td></tr>
+            <tr><td rowspan="2">기획전</td><td>본편</td><td>2개월</td></tr>
+            <tr><td>외전</td><td>3개월</td></tr>
+            <tr><td rowspan="2">단독 배너</td><td>본편</td><td>4개월</td></tr>
+            <tr><td>외전</td><td>6개월</td></tr>
+          </table>
+          <p style="font-size: 12px; color: #64748b;">※ 일부 프로모션의 경우 독점 기간이 상이할 수 있으며, 이 경우 별도 안내 드립니다.<br>※ 접수된 작품의 프로모션 상세 협의 시 변경 기준을 반영하여 독점 종료일 안내 드립니다.</p>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📌 상시 접수 영역</div>
+        <div class="section-content">
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLScfkcFaFHHRR7tAraiy51a1GkJh6YAwNMGiOvp1RrXqBKQUcw/viewform" class="guide-card">
+            <div class="icon">🏷️</div>
+            <div class="info">
+              <div class="title">작품 가이드 접수</div>
+              <div class="desc">작품 상세 페이지 내 안내되는 가이드 접수 가능 *작품 키워드: CP 사이트에서 적용 가능</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">📚 웹소설 리디 기다리면 무료 접수 안내 (리다무)</div>
+        <div class="section-content">
+          <table>
+            <tr><th style="width: 25%;">구분</th><th>설명</th></tr>
+            <tr><td><strong>접수 기간</strong></td><td>1. 접수기간: 상시<br>2. 출간일정: 최소 출간일 2개월 전 접수 요망 (3개월 이상 권장)<br>3. 론칭협의: 원고검토 완료 후 론칭이 확정될 경우 리디 MD와 별도 협의</td></tr>
+            <tr><td><strong>정식 접수 안내</strong></td><td>1. 필수 다운로드: <a href="https://drive.google.com/file/d/1a6CuCHuLiXJTaU4YPyFzLLX8phnr2Bsa/view">리다무 제안양식</a><br>2. 양식에 '콘텐츠 상세 정보' 작성 및 접수 원고 준비<br>3. 접수하기: <a href="https://ospt.typeform.com/to/JL6IL0oc">리다무 원고검토 접수하기</a></td></tr>
+            <tr><td><strong>원고 검토 결과 안내</strong></td><td>1. 접수확인: 접수한 이메일에 접수완료 안내 메일 자동 발송<br>2. 1차 결과 안내: 접수일로부터 영업일 7일 경과 이전 안내<br>3. 최종 결과 안내: 1차 안내 시 담당자 조율에 따라 상이<br><span style="font-size: 12px; color: #64748b;">※ 로맨스의 경우 다수의 파트너사로부터 원고가 접수되고 있어, 1개월 가량의 검토 기간이 소요될 수 있습니다.</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center;">
+        <p>이외 추가로 궁금하신 사항이 있다면<br><strong>로맨스 운영센터 메일</strong>로 회신 부탁드립니다.</p>
+        <p style="margin-top: 15px; font-weight: 600; color: #1E3A5F;">감사합니다. 🙏</p>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-logo">리디 로맨스 운영센터 드림</div>
+      <p>로맨스운영센터 | 리디(주)<br>T. 02-6196-0391</p>
+      <p style="margin-top: 10px;"><strong>리디 주식회사</strong> <a href="http://www.ridicorp.com/">www.ridicorp.com</a><br>리디 | 만타</p>
+      <p class="small-text">본 메일은 지정된 수신인을 위해 작성되었으며, 부정경쟁방지 및 영업비밀보호에 관한 법률 등의 관련 법령에 따른 법적 보호대상이 되는 영업비밀 및 지적재산권 등을 포함하고 있을 수 있습니다.</p>
+    </div>
+  </div>
+</body>
+</html>`;
+    }
+
+    function togglePreview() {
+      const container = document.getElementById('previewContainer');
+      const isShowing = container.classList.toggle('show');
+      if (isShowing) {
+        document.getElementById('previewFrame').srcdoc = generateHTML();
+      }
+    }
+
+    function copyHTML() {
+      const html = generateHTML();
+      navigator.clipboard.writeText(html).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✅ 복사됨!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = '📋 HTML 복사';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function downloadHTML() {
+      const d = getFormData();
+      const html = generateHTML();
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `리디_선독점_사전접수_안내_${d.targetYear}-${d.targetMonth.padStart(2, '0')}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 날짜 변경 시 요일 자동 계산
+    document.getElementById('deadline').addEventListener('change', function() {
+      const date = new Date(this.value);
+      const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      document.getElementById('deadlineDay').value = days[date.getDay()];
+    });
+  </script>
+</body>
+</html>
